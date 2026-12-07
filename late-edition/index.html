@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Late Edition PH2009</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+/* VOICE everyday learning, a game with real stakes: your newspaper's credibility
+   IDEA a 1910 Mexico City newsroom: wires arrive on telegraph tape, you decide what to print and how sure you are
+   PICTURE the telegram slip itself, large, plus a 20-cell press-run strip that fills with your record
+   COLOUR white newsprint, black ink masthead band, telegraph-tape yellow, press red for errors
+   TYPE Abril Fatface for headlines + Libre Franklin for text
+   LAYOUT laptop: telegram left, edition panel right; phone: masthead, slim score bar, telegram, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111111,#f1eee6);--soft:light-dark(#5a5a5a,#b3b0a8);--line:light-dark(#d6d3cc,#34373c);--tape:#ffd23f;--red:light-dark(#c8201a,#ff6a5c);--ok:light-dark(#111111,#f1eee6);--panel:light-dark(#f4f2ec,#1b1e22)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Abril Fatface",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+.mast{background:#111;color:#f6f4ee;padding:18px max(4vw,16px) 14px;border-bottom:6px solid var(--tape)}
+.mast .row{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
+.mast h1{font-size:clamp(38px,7vw,64px)}
+.mast p{margin:0;color:#cfccc4;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tele{background:var(--bg);border:2px solid var(--ink);border-radius:4px;position:relative}
+.tape{background:var(--tape);color:#111;font-weight:800;font-size:14px;padding:8px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-bottom:2px solid var(--ink);background-image:radial-gradient(circle at 6px 50%,#0000 3px,var(--tape) 3.5px);background-size:16px 100%}
+.body{padding:20px clamp(16px,3vw,28px) 24px}
+.q{font-size:clamp(20px,2.6vw,26px);font-weight:600;line-height:1.3;margin:0 0 16px;text-wrap:balance}
+.ctx{border-left:4px solid var(--tape);background:var(--panel);padding:12px 16px;margin:0 0 16px;font-size:16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:11px 14px;font:16px/1.4 "Libre Franklin",Arial,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:4px;cursor:pointer}
+.opt b{flex:none;width:26px;height:26px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.opt:hover{border-color:var(--ink)}
+.opt:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.opt.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.right{border-color:var(--ink);border-width:3px;background:var(--panel)}
+.opt.wrong{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.tag{font-size:13px;font-weight:800;margin-left:auto;flex:none;text-decoration:none;display:inline-block}
+.slots{display:grid;gap:8px;margin-bottom:14px;counter-reset:s}
+.slot{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 12px;border:2px dashed var(--line);border-radius:4px;background:var(--panel);font:16px/1.35 "Libre Franklin",Arial,sans-serif;color:var(--ink);text-align:left;width:100%;cursor:pointer}
+.slot::before{counter-increment:s;content:counter(s);font-family:"Abril Fatface",Georgia,serif;font-size:22px;width:22px;flex:none}
+.slot.full{border-style:solid;border-color:var(--ink);background:var(--bg)}
+.slot.off{border-color:var(--red);color:var(--red)}
+.slot .yr{margin-left:auto;font-weight:800;white-space:nowrap}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--tape);color:#111;font:600 15px/1.3 "Libre Franklin",Arial,sans-serif;cursor:pointer;text-align:left}
+.hint{color:var(--soft);font-size:14px;margin:6px 0 0}
+.stake{margin-top:20px;padding-top:16px;border-top:2px solid var(--ink)}
+.stake p{margin:0 0 8px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:48px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);font:600 15px/1.2 "Libre Franklin",Arial,sans-serif;cursor:pointer;padding:6px}
+.seg button small{display:block;font-weight:400;font-size:13px;color:inherit;opacity:.8}
+.seg button.sel{background:var(--ink);color:var(--bg)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{min-height:48px;padding:10px 22px;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--bg);font:800 16px "Libre Franklin",Arial,sans-serif;cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.fb{margin-top:18px;padding:14px 16px;border-radius:4px;background:var(--panel);border-left:6px solid var(--ink)}
+.fb.bad{border-left-color:var(--red)}
+.fb h3{font-size:24px;margin-bottom:4px}
+.fb p{margin:0}
+.side{position:sticky;top:16px;display:grid;gap:16px}
+.card{border:2px solid var(--ink);border-radius:4px;padding:16px}
+.big{font-family:"Abril Fatface",Georgia,serif;font-size:clamp(48px,6vw,64px);line-height:1}
+.lab{font-size:14px;color:var(--soft);margin:0}
+.run{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.run i{aspect-ratio:1;border:2px solid var(--ink);border-radius:2px;display:block}
+.run i.r{background:var(--ink)}.run i.h{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 6px)}.run i.w{background:var(--red);border-color:var(--red)}.run i.now{background:var(--tape)}
+.beats{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.beats li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.beats li.on{font-weight:800}
+.beats span:last-child{white-space:nowrap;color:var(--soft)}
+@media(max-width:860px){.side{position:static;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;order:-1}.side .card{padding:10px 12px}.side .big{font-size:40px}.side .bt{display:none}}
+.form{display:grid;gap:14px;max-width:460px}
+label{font-weight:600;display:grid;gap:6px}
+input,textarea{font:16px "Libre Franklin",Arial,sans-serif;padding:11px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.lead{font-size:18px;max-width:62ch;margin:10px 0 18px}
+.rules{margin:0;padding-left:20px;display:grid;gap:4px}
+.front h2{font-size:clamp(34px,5vw,52px);text-wrap:balance;margin:6px 0 10px}
+.bars{display:grid;gap:10px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.bar .tr{height:22px;background:var(--panel);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar .fl{height:100%;background:var(--ink)}
+.bar .fl.lo{background:var(--red)}
+.bar .v{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:4px;font-size:14px;white-space:pre}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.lo{color:var(--red);font-weight:800}
+details{margin-top:18px;border-top:2px solid var(--ink);padding-top:10px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.key{display:grid;gap:8px;font-size:15px;padding-left:20px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}}
+@media(prefers-reduced-motion:no-preference){.tele.in{animation:feed .35s ease-out}@keyframes feed{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="row"><h1>Late Edition</h1><p>PH2009 · Conflict and Reconstruction · Week 1 diagnostic</p></div></header>
+<main id="app"><p>Loading the newsroom…</p></main>
+<footer><span>Mexico City, 1910. You're the new editor. Every answer goes to print.</span><a href="#teacher" id="tlink">Teacher desk</a><a href="#" id="slink">Student game</a></footer>
+<script>
+{
+const BEATS=[
+ {id:'CHR',name:'The archive',skill:'Chronology',hint:'Put the clippings in order.'},
+ {id:'CAU',name:'The wire room',skill:'Cause and effect',hint:'Why did it happen? What did it cause?'},
+ {id:'SRC',name:'The source desk',skill:'Sources and evidence',hint:'Can you trust what you print?'},
+ {id:'CON',name:'The style guide',skill:'Key concepts',hint:'Use the right word for the right idea.'},
+ {id:'READ',name:'The copy desk',skill:'Reading',hint:'Read the wire, find the point.'},
+ {id:'REAS',name:'Make the call',skill:'Historical reasoning',hint:'Predict first. Then see what happened.'}
+];
+const TERMS=['Nationalism','Imperialism','Liberalism','Socialism','Militarism'];
+const WIRE='WIRE, 1910. Under President Porfirio Díaz, Mexico built railways at an amazing speed. In 1876 the country had less than 700 kilometres of track. By 1910 it had almost 20,000. Most of the money came from British and American investors, and many lines ran north to the US border or out to the ports. Trains carried silver, copper and henequen out of the country fast. For a traveller in Mexico City, the change was obvious. For a family in a Morelos village that had just lost its land to a sugar hacienda, the new railway mostly meant that the sugar left faster.';
+/* Items: first option in opts is the correct one (shuffled on screen). Order cards are listed in the correct order. */
+const ITEMS=[
+ {b:'CHR',t:'order',q:'The 19th century, Mexico and the world. Earliest first.',cards:[[1810,'Hidalgo’s Grito de Dolores starts the War of Independence'],[1848,'Treaty of Guadalupe Hidalgo ends the war with the US'],[1867,'Maximilian is executed and the Republic is restored'],[1876,'Porfirio Díaz takes power'],[1884,'The Berlin Conference on Africa opens']],why:'This is PH1009 territory: the background this course builds on.'},
+ {b:'CHR',t:'order',q:'The 20th century, the one this course is about. Earliest first.',cards:[[1910,'The Mexican Revolution begins'],[1914,'World War I begins'],[1917,'The Russian Revolution'],[1929,'The Wall Street Crash'],[1939,'World War II begins in Europe']],why:'You will spend the semester on these five. Today is just a check of what you already know.'},
+ {b:'CAU',q:'1880s. European papers celebrate new colonies in Africa. What mainly drove the “Scramble for Africa”?',opts:['Industrial economies wanted raw materials, new markets and national prestige','African kingdoms asked Europe to govern them','Europe’s population was falling and it needed farmers','The League of Nations divided Africa to keep the peace'],why:'Factories needed rubber, cotton, metals and buyers. Nationalism turned colonies into a competition. The League of Nations didn’t exist until 1920.'},
+ {b:'CAU',q:'1848. The war with the United States is over. What was the main result of the Treaty of Guadalupe Hidalgo?',opts:['Mexico lost about half of its territory to the US','Mexico got Texas back','Mexico became a monarchy','Spain recognised Mexican independence'],why:'California, Nevada, Utah and most of Arizona and New Mexico went to the US. It still shapes how Mexico sees its northern neighbour.'},
+ {b:'CAU',q:'Under Díaz, haciendas grow and foreign money pours in. Which group was hit hardest?',opts:['Peasant villages that lost their communal land','Foreign investors','Owners of big haciendas','Railway companies'],why:'Land laws let haciendas and companies take village land. By 1910 most rural families owned nothing. That is a big reason Zapata’s slogan was about land.'},
+ {b:'CAU',q:'Europe, 1850s. Factories multiply and cities explode. Which of these is a direct result?',opts:['Workers form unions and socialist ideas spread','Most people move back to farms','Child labour disappears straight away','Kings take power back from parliaments everywhere'],why:'Long hours, low pay and crowded cities created a working class with reasons to organise. Marx and Engels published the Communist Manifesto in 1848.'},
+ {b:'SRC',q:'You’re writing about the Mexican Revolution. Which of these is a primary source?',opts:['A photo of revolutionary soldiers taken in 1914','A 2010 documentary about Pancho Villa','Your textbook’s chapter on 1910–1920','A historian’s article written in 1995'],why:'Primary = made at the time, by people who were there. The others are secondary: someone later interpreting the past.'},
+ {b:'SRC',q:'A 1911 newspaper, owned by a hacienda owner, calls Zapata’s followers “bandits”. How do you use it?',opts:['As evidence of how landowners saw Zapata, checked against other sources','As proof that Zapata’s followers were criminals','Ignore it, biased sources are useless','Trust it, it was written at the time'],why:'Biased sources are still useful. They tell you who thought what, and why. You just can’t take them at face value.'},
+ {b:'SRC',q:'Two reports give very different death tolls for the same battle. Best move before you print?',opts:['Check who wrote each one and why, then find a third independent source','Print the average of the two numbers','Use the higher number, it’s more dramatic','Use the newer report, newer is always right'],why:'This is called corroboration. Ask who produced the source, for whom, and what they gained.'},
+ {b:'SRC',q:'Which reference is complete (APA style)?',opts:['Spielvogel, J. J. (2013). World history & geography. McGraw-Hill.','World history & geography, McGraw-Hill','Spielvogel (2013)','www.google.com/world-history'],why:'Author, year, title, publisher. “Spielvogel (2013)” is an in-text citation, not a reference. Google is not a source.'},
+ {b:'CON',q:'Strong loyalty to your nation, and the idea that each nation should have its own state.',terms:0,why:'Nationalism unified Germany and Italy and pulled apart empires like Austria-Hungary.'},
+ {b:'CON',q:'A powerful country takes control of other territories for resources, markets or prestige.',terms:1,why:'Imperialism. Think Britain in India, Belgium in the Congo, the US in the Philippines.'},
+ {b:'CON',q:'Individual rights, limited government, free trade, and the separation of church and state.',terms:2,why:'Liberalism. In Mexico: Juárez and the Reform Laws.'},
+ {b:'CON',q:'Workers and society, not private owners, should control factories and wealth.',terms:3,why:'Socialism. Its revolutionary version, communism, takes power in Russia in 1917.'},
+ {b:'CON',q:'Building huge armies and seeing war as a normal way to solve problems.',terms:4,why:'Militarism. One of the classic long-term causes of World War I.'},
+ {b:'READ',q:'What is the main idea of this wire?',ctx:WIRE,opts:['Railways grew fast, but the benefits were not shared equally','Railways were built mainly so villagers could travel','Díaz refused foreign money for the railways','Railways stopped growing after 1876'],why:'Growth plus who gained. The last two sentences are the twist the whole wire builds to.'},
+ {b:'READ',q:'Why does the writer mention the family in Morelos?',ctx:WIRE,opts:['To show that modernisation looked different depending on who you were','To prove that sugar was Mexico’s main export','To explain how trains work','To say that Morelos had no railway'],why:'The traveller and the family see the same railway. Only one of them benefits. That contrast is the point.'},
+ {b:'REAS',q:'28 June 1914. An Austrian archduke is shot in Sarajevo by a Bosnian Serb. Europe is split into two armed alliances. What happens next?',opts:['Austria-Hungary blames Serbia, and the alliances drag the big powers into war within weeks','Everyone condemns the killing and the crisis fades','Serbia hands itself over to Russia','The United States declares war on Austria-Hungary'],why:'Austria-Hungary declared war on Serbia on 28 July. Russia backed Serbia, Germany backed Austria-Hungary, and France and Britain were in by 4 August. About five weeks.'},
+ {b:'REAS',q:'1910. After 30+ years in power, Díaz jails his rival Madero during the election and declares himself the winner. Most likely next step?',opts:['Madero escapes and calls for an armed uprising','Madero accepts the result and retires','The US Army takes over Mexico City','Díaz hands power to the Church'],why:'Madero escaped to Texas, published the Plan de San Luis and called for revolt on 20 November 1910. Díaz resigned in May 1911.'},
+ {b:'REAS',q:'October 1929. The New York stock market crashes. Mexico sells silver, oil and farm products to the US. What happens to Mexico?',opts:['Its exports and income fall too, and many Mexicans in the US are pushed back home','Nothing, Mexico’s economy is separate','Mexico gets richer because the US is weak','Mexico joins the US to share the losses'],why:'US demand collapsed, so Mexican exports did too. In the early 1930s hundreds of thousands of Mexicans and Mexican Americans were sent or pushed back from the US.'}
+];
+const N=ITEMS.length,KEY='ph2009-late-v1',app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const optsOf=it=>it.t==='order'?it.cards:it.opts?it.opts:[TERMS[it.terms],...TERMS.filter((_,k)=>k!==it.terms)];
+const STAKES=[[3,'Sure','bet 3'],[2,'Think so','bet 2'],[1,'Guessing','bet 1']];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S;
+const fresh=()=>({screen:'start',name:'',group:'',i:0,ans:[],perm:ITEMS.map(it=>shuf(optsOf(it).length)),cur:{sel:null,stake:0,done:false},cred:20,quiet:false});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function frac(it,sel){if(it.t==='order'){let c=0;sel.forEach((v,k)=>{if(v===k)c++});return c/it.cards.length}return sel===0?1:0}
+function delta(st,f){return Math.round(st*(2*f-1))}
+function stats(){
+ const by={};BEATS.forEach(b=>by[b.id]={got:0,n:0});
+ const conf={3:[0,0],1:[0,0]};
+ S.ans.forEach((a,k)=>{const it=ITEMS[k];by[it.b].got+=a.f;by[it.b].n++;if(conf[a.st]){conf[a.st][1]++;if(a.f>=.8)conf[a.st][0]++}});
+ const tot=S.ans.reduce((s,a)=>s+a.f,0);
+ let cal='Calibrated';
+ if(conf[3][1]>=3&&conf[3][0]/conf[3][1]<.6)cal='Overconfident';
+ else if(conf[1][1]>=3&&conf[1][0]/conf[1][1]>=.7)cal='Underconfident';
+ return{by,tot,pct:Math.round(100*tot/N),conf,cal};
+}
+function side(){
+ const run=ITEMS.map((_,k)=>{const a=S.ans[k];const c=a?(a.f===1?'r':a.f>=.5?'h':'w'):(k===S.i?'now':'');return '<i class="'+c+'" title="Wire '+(k+1)+'"></i>'}).join('');
+ const cb=ITEMS[Math.min(S.i,N-1)].b;
+ const beats=BEATS.map(b=>{const its=ITEMS.filter(x=>x.b===b.id).length,dn=S.ans.filter((a,k)=>ITEMS[k].b===b.id).length;return '<li class="'+(b.id===cb?'on':'')+'"><span>'+b.name+'</span><span>'+dn+'/'+its+'</span></li>'}).join('');
+ return '<aside class="side"><div class="card"><p class="lab">Credibility</p><div class="big" id="cred">'+S.cred+'</div></div><div class="card"><p class="lab">Press run, wire '+Math.min(S.i+1,N)+' of '+N+'</p><div class="run">'+run+'</div><div class="bt"><p class="lab" style="margin-top:14px">Today’s beats</p><ul class="beats">'+beats+'</ul></div></div></aside>';
+}
+function renderStart(){
+ app.innerHTML='<div class="grid"><section class="front"><h2>Your first night on the news desk</h2><p class="lead">Wires are coming in about Mexico and the world, from the 1800s to 1939. For each one, decide what to print, then bet on how sure you are. Right answers raise the paper’s credibility. Wrong ones cost you what you bet.</p><ul class="rules"><li>20 wires, six beats, about 15 minutes.</li><li>This is a diagnostic. Nobody expects you to know it all yet.</li><li>Be honest with your bets. “Guessing” is a smart answer when you are guessing.</li></ul><form class="form" id="f" style="margin-top:22px"><label for="nm">Full name<input id="nm" autocomplete="name" required value="'+esc(S.name)+'"></label><label for="gp">Group<input id="gp" placeholder="e.g. 3" required value="'+esc(S.group)+'"></label><div class="act" style="margin-top:4px"><button class="btn" type="submit">Start the shift</button></div></form></section><aside class="tele"><div class="tape"><span>TELEGRAM</span><span>Sample wire</span></div><div class="body"><p class="q" style="font-size:20px">28 June 1914. An archduke is shot in Sarajevo. What happens next?</p><div class="opts"><div class="opt sel"><b>A</b>The alliances drag Europe into war</div><div class="opt"><b>B</b>The crisis fades</div></div><div class="stake"><p>How sure are you?</p><div class="seg"><button type="button" class="sel" tabindex="-1">Sure<small>bet 3</small></button><button type="button" tabindex="-1">Think so<small>bet 2</small></button><button type="button" tabindex="-1">Guessing<small>bet 1</small></button></div></div></div></aside></div>';
+ document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();S.name=document.getElementById('nm').value.trim();S.group=document.getElementById('gp').value.trim();if(!S.name)return;S.screen='play';save();render()});
+}
+function renderPlay(){
+ const it=ITEMS[S.i],beat=BEATS.find(b=>b.id===it.b),c=S.cur,P=S.perm[S.i],L='ABCDE';
+ let ans='';
+ if(it.t==='order'){
+  const sel=c.sel||[];
+  ans='<div class="slots">'+it.cards.map((_,k)=>{const v=sel[k];if(v===undefined)return '<div class="slot" aria-label="empty">'+(c.done?'':'<span class="hint" style="margin:0">Tap a clipping below</span>')+'</div>';const cd=it.cards[v];return '<button type="button" class="slot full'+(c.done&&v!==k?' off':'')+'" data-rm="'+k+'"'+(c.done?' disabled':'')+'>'+esc(cd[1])+(c.done?'<span class="yr">'+cd[0]+'</span>':'')+'</button>'}).join('')+'</div>';
+  const pool=P.filter(v=>!sel.includes(v));
+  ans+=pool.length?'<div class="pool">'+pool.map(v=>'<button type="button" class="chip" data-add="'+v+'">'+esc(it.cards[v][1])+'</button>').join('')+'</div><p class="hint">Tap a placed clipping to take it back.</p>':'';
+  if(c.done&&frac(it,sel)<1&&!S.quiet)ans+='<p class="hint">Correct order: '+it.cards.map(cd=>cd[0]+' '+esc(cd[1])).join(' → ')+'</p>';
+ }else{
+  const op=optsOf(it);
+  ans=(it.ctx?'<div class="ctx">'+esc(it.ctx)+'</div>':'')+'<div class="opts">'+P.map((v,k)=>{let cl='opt',tg='';if(c.sel===v)cl+=' sel';if(c.done&&!S.quiet){if(v===0){cl='opt right';tg='<span class="tag">Correct</span>'}else if(c.sel===v){cl='opt wrong'}}return '<button type="button" class="'+cl+'" data-pick="'+v+'"'+(c.done?' disabled':'')+'><b>'+L[k]+'</b><span>'+esc(op[v])+'</span>'+tg+'</button>'}).join('')+'</div>';
+ }
+ const ready=it.t==='order'?(c.sel||[]).length===it.cards.length:c.sel!==null;
+ const stake='<div class="stake"><p>How sure are you?</p><div class="seg">'+STAKES.map(s=>'<button type="button" data-st="'+s[0]+'" class="'+(c.stake===s[0]?'sel':'')+'"'+(c.done?' disabled':'')+'>'+s[1]+'<small>'+s[2]+'</small></button>').join('')+'</div></div>';
+ let fb='';
+ if(c.done){const a=S.ans[S.i],d=delta(a.st,a.f);
+  fb=S.quiet?'<div class="fb"><h3>Filed.</h3><p>Answers are shown at the end of class.</p></div>':'<div class="fb'+(a.f<.5?' bad':'')+'"><h3>'+(a.f===1?'Printed. Correct.':a.f>=.5?'Mostly right.':'Correction tomorrow.')+' '+(d>=0?'+':'')+d+'</h3><p>'+esc(it.why)+'</p></div>';}
+ const act=c.done?'<button class="btn" id="nx">'+(S.i===N-1?'See the front page':'Next wire')+'</button>':'<button class="btn" id="fl"'+(ready&&c.stake?'':' disabled')+'>File it</button>'+(ready&&!c.stake?'<span class="hint" style="margin:0">Now place your bet.</span>':'');
+ app.innerHTML='<div class="grid"><section class="tele in"><div class="tape"><span>TELEGRAM · '+beat.name+'</span><span>'+beat.skill+' · wire '+(S.i+1)+'/'+N+'</span></div><div class="body"><p class="q">'+esc(it.q)+'</p>'+(it.b==='CON'?'<p class="hint" style="margin:-8px 0 14px">Which word belongs in the style guide?</p>':'')+ans+stake+fb+'<div class="act">'+act+'</div></div></section>'+side()+'</div>';
+ app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{c.sel=+b.dataset.pick;rerender()});
+ app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{c.sel=[...(c.sel||[]),+b.dataset.add];rerender()});
+ app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{c.sel.splice(+b.dataset.rm,1);rerender()});
+ app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{c.stake=+b.dataset.st;rerender()});
+ const fl=document.getElementById('fl');if(fl)fl.onclick=()=>{const f=frac(it,c.sel);S.ans[S.i]={sel:c.sel,st:c.stake,f};S.cred+=delta(c.stake,f);c.done=true;save();rerender()};
+ const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{S.i++;S.cur={sel:null,stake:0,done:false};if(S.i>=N)S.screen='result';save();render();window.scrollTo(0,0)};
+}
+function rerender(){save();const y=window.scrollY;renderPlay();app.querySelector('.tele').classList.remove('in');window.scrollTo(0,y)}
+function line(st){return ['PH2009',S.name,S.group,today(),st.pct+'%',...BEATS.map(b=>Math.round(100*st.by[b.id].got/st.by[b.id].n)+'%'),S.cred,st.cal].join('\t')}
+function renderResult(){
+ const st=stats();
+ const head=st.pct>=80?'Star reporter joins the paper':st.pct>=60?'Solid on the beat, a few corrections pending':st.pct>=40?'Promising editor, needs a fact-checker':'Day one on the desk. That’s what week 1 is for.';
+ const bars=BEATS.map(b=>{const v=Math.round(100*st.by[b.id].got/st.by[b.id].n);return '<div class="bar"><span>'+b.skill+'</span><div class="tr"><div class="fl'+(v<50?' lo':'')+'" style="width:'+v+'%"></div></div><span class="v">'+v+'%</span></div>'}).join('');
+ const calTxt={Overconfident:'You bet “Sure” a lot and missed often. Check before you print.',Underconfident:'Your guesses were mostly right. You know more than you think.',Calibrated:'Your bets matched what you actually knew. That’s a real skill.'}[st.cal];
+ const ln=line(st);
+ app.innerHTML='<div class="grid"><section class="front"><p class="lab">Front page · '+esc(S.name)+' · group '+esc(S.group)+' · '+today()+'</p><h2>'+head+'</h2><p class="lead">Overall '+st.pct+'%. Credibility '+S.cred+' (you started on 20). '+calTxt+'</p><div class="bars">'+bars+'</div><h3 style="font-size:24px;margin-top:8px">Send this to your teacher</h3><p class="hint">Copy the line and paste it where your teacher says (Teams, the form, the class sheet).</p><pre id="ln">'+esc(ln)+'</pre><div class="act"><button class="btn" id="cp">Copy my result</button><span class="hint" id="cpm" style="margin:0"></span><button class="btn ghost" id="again">New student</button></div></section>'+side()+'</div>';
+ document.getElementById('cp').onclick=async()=>{const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(ln);m.textContent='Copied.'}catch(e){m.textContent='Copy blocked. Select the line and copy it by hand.'}};
+ document.getElementById('again').onclick=()=>{const q=S.quiet;S=fresh();S.quiet=q;save();render()};
+}
+function renderTeacher(){
+ const key=ITEMS.map((it,k)=>'<li><b>'+BEATS.find(b=>b.id===it.b).skill+'.</b> '+esc(it.q)+' <b>Answer:</b> '+(it.t==='order'?it.cards.map(c=>c[0]).join(', '):esc(optsOf(it)[0]))+'</li>').join('');
+ app.innerHTML='<section class="front"><h2>Teacher desk</h2><p class="lead">Paste the result lines students copied, one per line. Lines from Teams or a Google Sheet both work. Nothing leaves this page.</p><label for="tx">Result lines<textarea id="tx" rows="6" placeholder="PH2009\tAna López\t3\t2027-01-12\t65%\t80%\t75%\t50%\t60%\t100%\t33%\t27\tCalibrated"></textarea></label><div class="act"><button class="btn" id="go">Build class report</button><button class="btn ghost" id="demo">Load sample class</button></div><div id="rep"></div><details><summary>How to run it in class</summary><ul class="rules"><li>Share the link. Students play on phones, about 15 minutes.</li><li>Add <b>#quiet</b> to the end of the link to hide right answers until you go through them together.</li><li>Students copy one line at the end. Collect them in a Teams chat, a Google Form text box, or a shared Sheet (tab-separated, so it splits into columns).</li><li>Bets: Sure = 3, Think so = 2, Guessing = 1. Right adds the bet, wrong subtracts it. Timelines score partly by cards in the right place.</li><li>Calibration flags “Overconfident” (3+ Sure bets, under 60% right) and “Underconfident” (3+ Guessing bets, 70%+ right).</li></ul></details><details><summary>Answer key, all 20 wires</summary><ol class="key">'+key+'</ol></details></section>';
+ const go=()=>{
+  const rows=document.getElementById('tx').value.split(/\n/).map(l=>l.split(/\t|\s*\|\s*/)).filter(r=>r[0]&&r[0].trim()==='PH2009'&&r.length>=13);
+  const rep=document.getElementById('rep');
+  if(!rows.length){rep.innerHTML='<p class="hint">No result lines found. Each line starts with PH2009.</p>';return}
+  const num=v=>parseFloat(v)||0;
+  const avg=BEATS.map((b,k)=>Math.round(rows.reduce((s,r)=>s+num(r[5+k]),0)/rows.length));
+  const lo=avg.indexOf(Math.min(...avg)),cnt=c=>rows.filter(r=>r[12].trim()===c).length;
+  const bars=BEATS.map((b,k)=>'<div class="bar"><span>'+b.skill+'</span><div class="tr"><div class="fl'+(avg[k]<50?' lo':'')+'" style="width:'+avg[k]+'%"></div></div><span class="v">'+avg[k]+'%</span></div>').join('');
+  const th='<tr><th>Name</th><th>Group</th><th class="n">Total</th>'+BEATS.map(b=>'<th class="n">'+b.id+'</th>').join('')+'<th>Bets</th></tr>';
+  const tb=rows.sort((a,b)=>num(a[4])-num(b[4])).map(r=>'<tr><td data-l="Name">'+esc(r[1])+'</td><td data-l="Group">'+esc(r[2])+'</td><td class="n" data-l="Total">'+esc(r[4])+'</td>'+BEATS.map((b,k)=>'<td class="n'+(num(r[5+k])<50?' lo':'')+'" data-l="'+b.skill+'">'+esc(r[5+k])+'</td>').join('')+'<td data-l="Bets">'+esc(r[12])+'</td></tr>').join('');
+  rep.innerHTML='<h3 style="font-size:28px;margin:24px 0 4px">Weakest area: '+BEATS[lo].skill.toLowerCase()+' ('+avg[lo]+'%)</h3><p class="hint">'+rows.length+' students. '+cnt('Overconfident')+' overconfident, '+cnt('Underconfident')+' underconfident. Lowest totals first.</p><div class="bars">'+bars+'</div><div class="scroll"><table class="stack"><thead>'+th+'</thead><tbody>'+tb+'</tbody></table></div>';
+ };
+ document.getElementById('go').onclick=go;
+ document.getElementById('demo').onclick=()=>{const nm=['Ana López','Diego Ramírez','Sofía Garza','Mateo Treviño','Valeria Cantú','Emilio Salinas'];const sk=[[80,75,50,60,100,67,31,'Calibrated'],[40,50,25,40,50,33,4,'Overconfident'],[100,75,75,80,100,100,41,'Calibrated'],[60,25,50,20,50,67,9,'Overconfident'],[80,100,75,100,100,67,36,'Underconfident'],[20,50,50,60,0,33,14,'Calibrated']];document.getElementById('tx').value=nm.map((n,k)=>{const s=sk[k],t=Math.round((s[0]*2+s[1]*4+s[2]*4+s[3]*5+s[4]*2+s[5]*3)/20);return ['PH2009',n,'3','sample',t+'%',...s.slice(0,6).map(v=>v+'%'),s[6],s[7]].join('\t')}).join('\n');go()};
+}
+function render(){
+ const h=location.hash.slice(1);
+ document.getElementById('tlink').style.display=h==='teacher'?'none':'';
+ document.getElementById('slink').style.display=h==='teacher'?'':'none';
+ if(h==='teacher')return renderTeacher();
+ if(h==='quiet')S.quiet=true;
+ if(S.screen==='play')renderPlay();else if(S.screen==='result')renderResult();else renderStart();
+}
+function start(d){
+ S=d&&d.perm?d:null;
+ if(!S){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.perm&&v.perm.length===N)S=v}catch(e){}}
+ if(!S)S=fresh();
+ window.claude?.hot?.snapshot?.(()=>S);
+ render();
+}
+document.getElementById('slink').onclick=e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);render()};
+window.addEventListener('hashchange',render);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
